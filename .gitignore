@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+depth-charts.html
+debug_page.html
+*.xlsx

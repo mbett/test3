@@ -47,23 +47,25 @@ Download Chrome and ChromeDriver from https://chromedriver.chromium.org/
 
 ## Usage
 
-### Method 1: Automatic Scraping (Recommended)
+### Method 1: Interactive Helper (Recommended - Easiest!)
 
-Simply run the script:
+Run the interactive helper script that guides you through the entire process:
 
 ```bash
-python3 mlb_depth_chart_scraper.py
+python3 run_scraper.py
 ```
 
-The script will:
-1. First try to fetch the page using HTTP requests
-2. If that fails (403 error), try using Selenium
-3. Parse the depth chart data
-4. Export to Excel file (e.g., `mlb_depth_charts_20231115_143022.xlsx`)
+This script will:
+1. Open the MLB depth charts page in your default browser
+2. Show you step-by-step instructions to save the HTML file
+3. Automatically detect common save locations
+4. Run the scraper and create your Excel file
 
-### Method 2: Manual HTML File (If automatic fails)
+This is the easiest method and works reliably every time!
 
-If the website blocks automated access:
+### Method 2: Manual HTML File
+
+If you prefer to do it manually:
 
 1. Open https://www.lineups.com/mlb/depth-charts in your web browser
 2. Right-click on the page and select "Save As" or "Save Page As"
@@ -73,6 +75,21 @@ If the website blocks automated access:
 ```bash
 python3 mlb_depth_chart_scraper.py depth-charts.html
 ```
+
+### Method 3: Fully Automatic (May not work due to bot protection)
+
+Try fully automatic scraping:
+
+```bash
+python3 mlb_depth_chart_scraper.py
+```
+
+The script will automatically try multiple methods:
+1. HTTP requests with browser headers
+2. Cloudscraper (Cloudflare bypass)
+3. Selenium (JavaScript rendering)
+
+Note: The website currently blocks most automated access with 403 errors, so Methods 1 or 2 are more reliable.
 
 ## Output
 
