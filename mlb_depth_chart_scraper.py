@@ -10,6 +10,48 @@ import pandas as pd
 from datetime import datetime
 import time
 
+def fetch_with_cloudscraper(url):
+    """
+    Try fetching with cloudscraper to bypass Cloudflare
+
+    Args:
+        url: URL to fetch
+
+    Returns:
+        BeautifulSoup object or None
+    """
+    try:
+        import cloudscraper
+
+        print(f"Trying cloudscraper (Cloudflare bypass)...")
+        scraper = cloudscraper.create_scraper(
+            browser={
+                'browser': 'chrome',
+                'platform': 'windows',
+                'desktop': True
+            }
+        )
+
+        response = scraper.get(url, timeout=30)
+
+        if response.status_code == 200:
+            print(f"Successfully fetched page with cloudscraper")
+            # Save a copy
+            with open('depth-charts.html', 'w', encoding='utf-8') as f:
+                f.write(response.text)
+            print(f"Saved backup to depth-charts.html")
+            return BeautifulSoup(response.content, 'html.parser')
+        else:
+            print(f"Cloudscraper failed: HTTP {response.status_code}")
+            return None
+
+    except ImportError:
+        print("Cloudscraper not installed (pip install cloudscraper)")
+        return None
+    except Exception as e:
+        print(f"Cloudscraper error: {e}")
+        return None
+
 def fetch_depth_charts(use_selenium=False):
     """
     Fetch MLB depth charts from lineups.com
@@ -238,6 +280,8 @@ def main(html_file=None):
     print("=" * 60)
     print()
 
+    url = "https://www.lineups.com/mlb/depth-charts"
+
     if html_file:
         # Load from saved HTML file
         soup = load_from_html_file(html_file)
@@ -245,7 +289,12 @@ def main(html_file=None):
         # First try with requests
         soup = fetch_depth_charts(use_selenium=False)
 
-        # If requests failed, try Selenium
+        # If requests failed, try cloudscraper
+        if soup is None:
+            print("\nRetrying with cloudscraper...")
+            soup = fetch_with_cloudscraper(url)
+
+        # If cloudscraper failed, try Selenium
         if soup is None:
             print("\nRetrying with Selenium...")
             soup = fetch_depth_charts(use_selenium=True)
